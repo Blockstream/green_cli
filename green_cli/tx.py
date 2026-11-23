@@ -186,7 +186,7 @@ def dumppsbt(session, version, as_json):
 
     # Return as gdk JSON for the psbt_sign call
     details['psbt'] = psbt  # Update in case the version was changed
-    details['utxos'] = tx_details['utxos'] # Add utxos
+    details['utxos'] = tx_details['utxos']  # Add utxos
     # FIXME: we don't support converting bump transactions yet
     # (need to add old utxos from tx inputs that may not be in utxos)
     assert 'previous_transaction' not in tx_details
