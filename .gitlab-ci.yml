@@ -54,7 +54,7 @@ smoke_test_trixie:
   extends: .smoke_test
   before_script:
     - apt-get update -qq
-    - apt-get install -yqq python3-venv
+    - apt-get install -yqq git
     - if git grep '@click.option' | cut -d '(' -f 2 | cut -d ',' -f 1 | grep _; then echo 'ERROR - found disallowed underscored option(s)'; /bin/false; fi
     - pip install pycodestyle
     - pycodestyle */*.py */*/*.py --ignore=E501,E731,E302,E305
