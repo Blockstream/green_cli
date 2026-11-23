@@ -36,6 +36,7 @@ class Context:
                 'electrum_onion_url',
                 'electrum_url',
                 'electrum_tls',
+                'electrum_tls_validate_domain',
             ]
             overrides = {k: v for (k, v) in self.options.items() if k in optional_keys and v is not None}
             session_params.update(overrides)

@@ -71,6 +71,7 @@ def _resolve_network_options(options):
 @click.option('--electrum-url', default=None, type=str, help='Use the given Electrum server')
 @click.option('--electrum-onion-url', default=None, type=str, help='Use the given Electrum onion server')
 @click.option('--electrum-tls', default=None, type=bool, help='Connect to Electrum using TLS')
+@click.option('--electrum-tls-validate-domain', default=None, type=bool, help='Turn off/on Electrum TLS domain validation')
 @click.option('--watch-only', is_flag=True, help='Use watch-only login')
 @click.option('--spv', is_flag=True, help='Enable SPV verification')
 @click.option('--tor', is_flag=True, help='Use tor for external connections')
