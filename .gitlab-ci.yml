@@ -5,15 +5,9 @@ build_release_wheel:
     - ga
   script:
     - cd $CI_PROJECT_DIR
-    - apt-get update -qq
-    - apt-get install -yqq python3-venv
-    - python3 -m venv venv
-    - source venv/bin/activate
-    - pip install build twine
-    - python -m build
-    - twine check dist/*.whl
-    - deactivate
-    - rm -rf venv
+    - pip install uv
+    - uv build
+    - uvx twine check dist/*.whl
   artifacts:
     name: "$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA"
     expire_in: 3 days
