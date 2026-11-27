@@ -40,14 +40,6 @@ build_release_wheel:
   variables:
     PYTHON_EXE: python3.9
 
-# debian oldoldstable
-smoke_test_bullseye:
-  image: python:3.9-slim-bullseye@sha256:b9e06687fbfc57f6fe563e94e4c8751e39513dde89afc120dc6f56afe5ffc761
-  extends: .smoke_test
-  before_script:
-    - apt-get update -qq
-    - apt-get install -yqq python3-venv
-
 # debian oldstable
 smoke_test_bookworm:
   image: python:3.11-slim-bookworm@sha256:8dca233de9f3d9bb410665f00a4da6dd06f331083137e0e98ccf227236fcc438
