@@ -5,6 +5,10 @@ class Address(click.ParamType):
     name = 'address'
 
     def convert(self, value, param, ctx):
+        # Reject BIP-21 URIs, as their amount and asset override the ones given in cli
+        if ':' in value:
+            raise click.ClickException("Invalid address (BIP-21 URIs are not supported)")
+
         # Append a new addressee dict to addressees
         # Assumes that an address field is always the first in a tuple of addressee fields
         ctx.params.setdefault("details", {})
