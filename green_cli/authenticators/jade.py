@@ -123,7 +123,11 @@ class JadeAuthenticator(MnemonicOnDisk, HardwareDevice):
         assert self.jade.set_mnemonic(mnemonic)
 
     # Proper authentication using the pinserver
-    def _auth_user(self, session_obj):
+    def _auth_user(self):
+        while not self.jade.auth_user(self.network):
+            logging.warning('Jade authentication failed.')
+
+    def _ensure_ready(self, session_obj):
         # Use gdk as http proxy
         def _gdk_http_request(params):
             logging.debug('Calling gdk http_request() with: {}'.format(params))
@@ -131,16 +135,15 @@ class JadeAuthenticator(MnemonicOnDisk, HardwareDevice):
             logging.debug('Response from gdk http_request(): {}'.format(reply))
             return json.loads(reply)
 
-        while not self.jade.auth_user(self.network, http_request_fn=_gdk_http_request):
-            logging.warning('Jade authentication failed.')
+        # Make the gdk proxy jadepy's default http function, which all jade calls use
+        jadepy.jade._http_request = _gdk_http_request
 
-    def _ensure_ready(self, session_obj):
         self._connect()
 
         if self.debug_push_mnemonic:
             self._debug_push_mnemonic_into_jade()
         else:
-            self._auth_user(session_obj)
+            self._auth_user()
 
     @property
     def name(self):
