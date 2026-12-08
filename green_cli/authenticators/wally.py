@@ -3,6 +3,7 @@ import wallycore as wally
 from green_cli.authenticators import *
 from typing import Tuple
 
+import functools
 import secrets
 import sys
 
@@ -52,13 +53,35 @@ class WallyAuthenticator(MnemonicOnDisk, HardwareDevice):
         self._mnemonic = mnemonic
         return self.register(session_obj)
 
-    @property
+    @staticmethod
+    def _decrypt_mnemonic(mnemonic, password):
+        """Decrypt a 27 word encrypted mnemonic to a 24 word mnemonic"""
+        entropy = wally.bip39_mnemonic_to_bytes(None, mnemonic)
+        assert len(entropy) == wally.BIP39_ENTROPY_LEN_288
+        salt, encrypted = entropy[32:], entropy[:32]
+        derived = bytearray(64)
+        wally.scrypt(password.encode('utf-8'), salt, 16384, 8, 8, derived)
+        key = derived[32:]
+        decrypted = wally.aes(key, encrypted, wally.AES_FLAG_DECRYPT)
+        assert len(decrypted) == 32
+        for i in range(len(decrypted)):
+            decrypted[i] ^= derived[i]
+        if wally.sha256d(decrypted)[:4] != salt:
+            raise click.ClickException("Incorrect mnemonic password")
+        return wally.bip39_mnemonic_from_bytes(None, decrypted)
+
+    # Cached so the mnemonic password is only asked for once
+    @functools.cached_property
     def seed(self):
+        mnemonic = self._mnemonic
+        if len(mnemonic.split()) == 27:
+            mnemonic = self._decrypt_mnemonic(mnemonic, self.password)
+
         try:
-            wally.bip39_mnemonic_validate(None, self._mnemonic)
+            wally.bip39_mnemonic_validate(None, mnemonic)
         except ValueError:
             raise click.ClickException("Invalid mnemonic")
-        return wally.bip39_mnemonic_to_seed512(self._mnemonic, None)
+        return wally.bip39_mnemonic_to_seed512(mnemonic, None)
 
     @property
     def master_key(self):
