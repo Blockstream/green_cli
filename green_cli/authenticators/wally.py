@@ -54,6 +54,10 @@ class WallyAuthenticator(MnemonicOnDisk, HardwareDevice):
 
     @property
     def seed(self):
+        try:
+            wally.bip39_mnemonic_validate(None, self._mnemonic)
+        except ValueError:
+            raise click.ClickException("Invalid mnemonic")
         return wally.bip39_mnemonic_to_seed512(self._mnemonic, None)
 
     @property
