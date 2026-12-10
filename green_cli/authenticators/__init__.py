@@ -127,7 +127,6 @@ class SoftwareAuthenticator(MnemonicOnDisk, Authenticator):
         mnemonic = MnemonicOnDisk.normalize_mnemonic(mnemonic)
         words = mnemonic.split()
         is_encrypted = len(words) == 27
-        logging.debug("mnemonic: '{}'".format(mnemonic))
         # For now no validation of encrypted mnemonic
         if not is_encrypted:
             if not gdk.validate_mnemonic(mnemonic):
