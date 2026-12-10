@@ -100,6 +100,9 @@ def green(**options):
     _resolve_network_options(options)
     logging.debug(f'network is {options["network"]}')
 
+    # Files and directories created by the cli and gdk are accessible by the user only
+    os.umask(0o077)
+
     if options['config_dir'] is None:
         options['config_dir'] = _get_config_dir(options)
     os.makedirs(options['config_dir'], exist_ok=True)
